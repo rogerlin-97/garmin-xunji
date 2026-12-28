@@ -1,4 +1,8 @@
-"""仅为同日唯一一节未知力量活动补录。默认只预览。"""
+"""把训记已完成的动作组补到 Garmin 原有的力量训练中。
+
+只处理当天两端各一节、时间匹配且手表仅记录一组未知动作的情况。
+默认预览。加 --write 并确认日期后，先备份原组，再写入并回读核对。
+"""
 import argparse
 from datetime import date, datetime
 from math import isfinite
