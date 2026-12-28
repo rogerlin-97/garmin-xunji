@@ -1,4 +1,7 @@
 {
+  "_说明": "用训记里的中文动作名查 Garmin 的分类（category）和动作（exercise）。以下划线开头的说明项会被加载器忽略。",
+  "_重量": "单边记录按 singleSide 判断。true 表示两侧合计要乘二，false 或缺失表示按记录重量计算。",
+  "_近似匹配": "例如坐姿髋外展对应站姿髋外展。回写前请核对预览中的动作和重量。",
   "杠铃卧推": {
     "category": "BENCH_PRESS",
     "exercise": "BARBELL_BENCH_PRESS",
