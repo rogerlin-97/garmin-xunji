@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>运动看板 · 模拟数据</title>
+<style>
+:root{color-scheme:dark;--bg:#0c0f13;--card:#171b20;--line:#2b3139;--text:#f4f6f8;--sub:#a1abb7;--lime:#c0f56a;--aqua:#55dfce;--violet:#b4a5ff;--amber:#ffbe77;--gap:clamp(12px,1.3vw,22px);--pad:clamp(16px,1.65vw,30px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft Yahei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1680px;margin:auto;display:grid;padding:clamp(16px,3vh,40px) clamp(18px,3.3vw,60px);gap:var(--gap)}
+header,footer,.row,.group,h1,h2,.switch,.axis,.metric,.key,.line{display:flex;align-items:center}
+header,footer,.row,.line{justify-content:space-between;gap:8px}header{padding:2px 0 4px}
+h1,h2,p{margin:0}h1{font-size:23px;letter-spacing:.04em;gap:12px}h2{font-size:16px;gap:9px;font-weight:600}
+svg{display:block}h1 svg{background:var(--lime);color:#101811;border-radius:11px;padding:5px;width:37px;height:37px}
+h2 svg{color:var(--c);width:22px;height:22px}
+.group{gap:16px}.date{font-size:14px;border-left:1px solid #394049;padding-left:16px}
+.switch{padding:4px;background:#191e24;border-radius:11px;border:1px solid var(--line);gap:2px}
+button{color:var(--sub);border:none;background:none;font:inherit;font-size:13px;font-weight:550;padding:7px 18px;border-radius:7px;cursor:pointer}
+button[aria-pressed=true]{background:#333b44;color:white;box-shadow:0 2px 5px #0003}button:hover{color:white}
+section{display:grid;gap:var(--gap);grid-template-columns:1fr 1fr}
+article{background:var(--card);border:1px solid var(--line);border-radius:19px;min-width:0;padding:var(--pad);display:flex;flex-direction:column;gap:clamp(10px,1.65vh,20px)}
+.run{--c:var(--lime)}.lift{--c:var(--aqua)}.muscles{--c:var(--aqua)}.sleep{--c:var(--violet)}.state{--c:#80bcff}.injury{--c:var(--amber)}
+small,.sub,.key,.date,.axis,footer{color:var(--sub);font-weight:400}small,.key{font-size:12px}
+.metric{gap:7px;align-items:baseline;white-space:nowrap}.metric b,.figure{font-size:clamp(44px,4.3vw,74px);line-height:1.05;font-weight:650;letter-spacing:-.04em}.metric b{color:var(--c)}.unit{color:var(--sub);font-size:16px;font-weight:500}
+.summary{display:flex;align-items:center;gap:clamp(18px,2.3vw,40px)}
+.detail{font-size:15px;border-left:1px solid #353b43;padding-left:clamp(16px,2vw,32px);display:grid;gap:4px}
+.detail b{font-size:18px;font-weight:550}.detail small{font-size:13px}.key{gap:6px}.key:before{content:"";width:8px;height:8px;border-radius:2px;background:#545f6c}
+.plot{display:grid;position:relative;height:clamp(115px,18vh,220px);margin-top:auto}
+.plot:before{content:"";position:absolute;inset:20px 0 27px;background:linear-gradient(#ffffff0c 1px,transparent 1px) 0 0 / 100% 50%;border-bottom:1px solid #383f47}
+.col{position:relative;display:flex;min-width:0;gap:4px;align-items:flex-end;justify-content:center;padding:20px 0 28px;border-radius:6px}
+.col:hover,.col:focus-visible{background:#ffffff09}
+.col i{width:20%;max-width:22px;background:var(--c);border-radius:4px 4px 0 0;position:relative}
+.col .old{background:#505a66}.col span{position:absolute;bottom:calc(100% + 3px);left:50%;transform:translateX(-50%);font:550 12px/1.2 -apple-system,sans-serif;color:var(--c)}
+.col label{position:absolute;bottom:0;font-size:12px;color:var(--sub);white-space:nowrap}
+.col.today label{color:var(--c);font-weight:600}.future label{opacity:.55}
+.col.today{background:linear-gradient(transparent,#ffffff06)}
+.note{font-size:13px;color:var(--sub);min-height:19px}.note strong{font-weight:500;color:var(--amber)}
+.lower{grid-template-columns:1.02fr 1.08fr 1fr}
+.figure{font-size:clamp(28px,2.4vw,42px)}.figure em{font:500 14px -apple-system,sans-serif;color:var(--sub);padding:0 5px;font-style:normal;letter-spacing:0}
+.ring{width:clamp(56px,5vw,78px);aspect-ratio:1;border-radius:50%;background:conic-gradient(var(--c) var(--pct),#323743 0);display:grid;place-items:center;flex:none}
+.ring div{width:84%;height:84%;background:var(--card);border-radius:50%;display:grid;place-content:center;text-align:center}
+.ring b{font-size:21px;line-height:1.1}.ring small{font-size:10px}
+.trend{width:100%;height:clamp(42px,7vh,88px);margin:auto 0;position:relative}
+.sample{position:absolute;top:0;bottom:0}
+.sample:hover,.sample:focus-visible{background:#ffffff08;border-radius:5px}
+.sample:is(:hover,:focus-visible) i{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);width:10px;height:10px;border-radius:50%;background:var(--c);border:2px solid var(--card);box-shadow:0 0 0 1px var(--c)}
+.line{font-size:13px;color:var(--sub)}.line b{font-weight:550;font-size:14px;color:var(--text)}
+.end{border-top:1px solid var(--line);padding-top:12px;margin-top:auto}
+.flag{color:var(--a,var(--aqua));background:color-mix(in srgb,currentColor 9%,transparent);border-radius:7px;padding:4px 9px;font-size:12px;white-space:nowrap}
+.amber{--a:var(--amber)}.spot{display:grid;gap:7px;padding:6px 0}.spot+.spot{border-top:1px solid var(--line);padding-top:16px}
+.spot b{font-size:16px;font-weight:550}.spot small{font-size:13px}
+footer{font-size:12px;flex-wrap:wrap;gap:6px}footer span{display:flex;gap:7px;align-items:center}footer i{width:6px;height:6px;border-radius:100%;background:var(--aqua)}footer span.warn{color:var(--amber)}footer .warn i{background:currentColor}
+#tip{position:fixed;z-index:1;pointer-events:none;white-space:pre-line;color:#f2f6fa;background:#292f37;padding:10px 14px;border:1px solid #47505d;box-shadow:0 6px 18px #0005;border-radius:10px;font-size:13px;line-height:1.7}
+@media(max-height:790px) and (min-width:960px){
+:root{--pad:16px;--gap:12px}main{padding:15px 2.4vw}article{gap:10px}header{padding:0}.metric b{font-size:46px}.ring{width:54px}.plot{height:16.5vh}.trend{height:5.5vh}.end{padding-top:9px}.spot{padding:3px 0}.spot+.spot{padding-top:12px}}
+@media(max-width:1120px){
+:root{--gap:11px;--pad:15px}main{padding:16px}.detail small,.note{font-size:12px}.group{gap:10px}.date{font-size:12px;padding-left:10px}.summary{gap:15px}.detail{padding-left:14px}}
+@media(max-width:1120px){.dense i span{display:none}}
+@media(max-width:959px){
+main{padding:12px}article{gap:10px}.plot{height:120px}.summary{gap:10px}.metric b{font-size:36px}.detail{font-size:13px;padding-left:10px}.detail b{font-size:15px}.unit{font-size:13px}
+.lower{grid-template-columns:1fr 1fr}.injury{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px 18px}.injury>.row{grid-column:1/-1}.spot+.spot{border:0;padding:6px 0}
+.trend{height:44px}h1{font-size:19px}h1 svg{width:31px;height:31px}button{padding:6px 10px}
+}
+@media(max-width:710px){
+:root{--pad:12px;--gap:9px}.date{border:0;padding:0}.group{gap:4px;flex-direction:column;align-items:start}header>.group{gap:6px}h1{gap:7px}
+h2{font-size:14px;gap:5px}h2 svg{width:18px;height:18px}.summary{display:grid;gap:6px}.detail{border:0;padding:0;gap:2px}
+.plot{height:102px}.key,.col label,.col span{font-size:10px}.col{gap:2px}.lower .row{gap:4px}.ring{width:48px}.ring b{font-size:16px}
+.figure{font-size:25px}.line,.line b,.spot small,small{font-size:12px}.line{flex-wrap:wrap;gap:3px}
+.flag{padding:3px 5px;font-size:11px}.spot b{font-size:14px}.dense label{font-size:0}.dense:nth-child(3n+1) label,.dense:last-child label{font-size:10px}.dense i span{display:none}}
+@media(max-width:490px){
+section,.lower,.injury{grid-template-columns:1fr}header{flex-wrap:wrap}.summary{display:flex;gap:16px}.detail{padding-left:10px;border-left:1px solid var(--line)}}
+.training{grid-template-columns:1fr 1fr 1.1fr}
+.lower{grid-template-columns:1fr 1fr 1.1fr}
+.summary{gap:clamp(12px,1.5vw,24px)}.detail{padding-left:clamp(12px,1.35vw,22px)}
+.training article{gap:clamp(9px,1.45vh,16px)}
+.training .metric b{font-size:clamp(36px,3.45vw,56px)}
+.training .note{font-size:12px;line-height:1.45;min-height:17px}
+.training .detail small{font-size:12px}.detail,.detail b{font-size:15px}
+.goal,.mean,.statline{display:flex;align-items:center;font-size:12px;white-space:nowrap;color:var(--sub)}
+.goal,.mean{gap:6px}.goal b,.mean b{font-weight:600;color:var(--text)}
+.progress{display:flex;gap:3px}.progress i{height:6px;width:11px;border-radius:3px;background:#39434d}.progress .done{background:var(--c)}
+.mean:before{content:"";width:17px;border-top:1.5px dashed var(--c)}
+.meanline{pointer-events:none;position:absolute;inset:20px 0 28px}
+.meanline i{position:absolute;left:0;right:0;border-top:1.5px dashed var(--c);opacity:.85}
+.trend .meanline{inset:0}
+.dense i span{display:none}
+.muscle-body{display:grid;grid-template-columns:1.33fr 1fr;align-items:center;gap:clamp(8px,1vw,17px);flex:1}
+.anatomy-wrap{min-width:0}.anatomy{width:100%;height:clamp(178px,25vh,300px)}
+.muscle-list{display:grid;align-content:center;gap:clamp(2px,.47vh,6px)}
+.part{display:grid;grid-template-columns:3.5em auto 2em;align-items:center;gap:5px;cursor:default;color:var(--sub);font-size:12px;line-height:1.25}
+.part b{font-weight:550;text-align:right;color:var(--text)}
+.track{height:5px;background:#303943;border-radius:5px}.track i{height:100%;display:block;border-radius:inherit;background:var(--tone)}
+.part:hover,.part:focus-visible,.part.active{color:#fff;outline:1px solid #536772;outline-offset:2px;border-radius:3px}
+.part:before{content:none}.part.dim{opacity:.65}.part.dim:hover{opacity:1}
+#anatomy [data-part]{cursor:default}
+.training .plot{height:clamp(106px,16vh,196px)}
+@media(max-height:790px){.muscle-list{gap:2px}.part{font-size:11.5px}.training .plot{height:clamp(100px,15.5vh,124px)}.training article{gap:9px}.anatomy{height:clamp(166px,25vh,200px)}}
+@media(max-width:1130px){.training,.lower{grid-template-columns:1fr 1fr 1.08fr}.progress{display:none}.training .note{font-size:11px}.training .detail{padding-left:10px}.training .summary{gap:10px}.part{font-size:11px}.muscle-body{grid-template-columns:1.25fr 1fr}.training .metric b{font-size:32px}}
+@media(max-width:959px){
+.training,.lower{grid-template-columns:1fr 1fr}
+.muscles{grid-column:1/-1;display:grid;grid-template-columns:1fr;gap:4px!important}
+.muscle-body{grid-template-columns:30% 1fr}.muscle-list{grid-template-columns:1fr 1fr;gap:7px 20px}.part{font-size:12px}
+.anatomy{height:146px}.training .plot{height:105px}.training .summary{display:flex}.training .detail{border-left:1px solid var(--line)}
+.injury{grid-column:1/-1}.trend{height:36px}.training .metric b{font-size:32px}
+}
+@media(max-width:710px){.training .summary{display:grid}.training .detail{border:0;padding:0}.mean,.goal{font-size:11px;gap:4px}.mean:before{width:10px}.muscle-list{gap:5px 12px}.part{font-size:11px}.training .note{min-height:0}.line.end{font-size:11px}.line.end b{font-size:12px}}
+@media(max-width:490px){.training,.lower{grid-template-columns:1fr}.training .summary{display:flex}.muscle-body{grid-template-columns:1fr 1fr}.muscle-list{grid-template-columns:1fr}.anatomy{height:200px}}
+@media(min-width:491px) and (max-width:959px){
+ main{gap:8px;padding:9px}header{padding:0}article,.training article{gap:6px;padding:10px}
+ .training .summary{display:flex;gap:9px}.training .detail{padding-left:8px;border-left:1px solid var(--line);gap:1px}
+ .training .detail,.training .detail b{font-size:12px}.training .detail small{font-size:11px}
+ .training .metric b{font-size:29px}.training .plot{height:88px}
+ .muscles{position:relative}.muscle-body{grid-template-columns:25% 1fr}
+ .anatomy{height:120px}.muscle-list{gap:4px 16px}
+ .part{font-size:11px}.end{padding-top:5px}.spot,.spot+.spot{gap:2px;padding:0}
+ .spot b{font-size:13px}.spot small{font-size:11px}.flag{font-size:10px}
+ .trend{height:35px}.group{flex-direction:row;align-items:center}.group .date{font-size:11px}
+ .injury{gap:4px 14px}.training .note{font-size:10.5px}.ring{width:45px}.ring b{font-size:16px}
+ footer{font-size:10.5px}.figure{font-size:24px}.line.end{font-size:11px}.line.end b{font-size:11px}
+}
+@media(min-width:960px) and (max-height:800px){
+ .training .plot{height:18vh}.anatomy{height:28vh}.trend{height:7vh}
+ .training article{gap:11px}.part{font-size:12px}.muscle-list{gap:3px}
+}
+@media(min-width:670px) and (max-width:959px) and (max-height:800px){
+ main{padding:6px 9px;gap:6px}
+ article,.training article{padding:7px 10px;gap:4px}
+ .training .plot{height:81px}
+ .muscles{gap:0!important}.muscle-list{gap:2px 14px}
+ .anatomy{height:103px}.muscles .note{display:none}
+ .muscles .row small:before{content:"按动作估算 · "}
+ .injury{gap:2px 12px}.spot{display:flex;flex-direction:column;gap:1px}
+ .spot small{font-size:10.5px}.switch{padding:2px}
+ .trend{height:32px}.training .note{min-height:0}
+}
+.rest{--c:#ff91aa}.weight{--c:#f7cd72}
+.lower{grid-template-areas:"sleep status injury" "rest weight injury"}
+.sleep{grid-area:sleep}.state{grid-area:status}.rest{grid-area:rest}.weight{grid-area:weight}.injury{grid-area:injury}
+.lower article:not(.injury){display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto 1fr auto;gap:10px 15px;align-items:center;padding:clamp(13px,1.7vh,21px) var(--pad)}
+.lower article:not(.injury)>.row:first-child,.lower .end{grid-column:1/-1}
+.lower .trend{height:clamp(44px,7vh,73px);min-width:0}
+.lower .figure{font-size:clamp(24px,2.15vw,34px);white-space:nowrap}
+.lower .figure em{font-size:12px;padding:0 2px}
+.lower .end{margin:0;padding-top:8px}
+.lower .flag{padding:3px 7px}
+.lower .asof,.lower .when{font-size:12px;color:var(--sub)}
+.lower .injury .spot{flex:1;align-content:center}
+.lower .injury .spot+.spot{padding-top:6px}
+.lower .injury .spot small{line-height:1.65}
+.trend .empty{font-size:12px;color:var(--sub);position:absolute;inset:0;display:grid;place-items:center}
+#deep{font-size:11px}
+.lower .meanline i{border-width:1px;opacity:.75}
+.lower .line{font-size:12px}.lower .line b{font-size:13px}
+#score{background:none;width:auto;height:auto;aspect-ratio:auto}
+#score div{background:none;display:flex;flex-direction:row-reverse;align-items:center;gap:6px;width:auto;height:auto}
+#score b{color:var(--violet);font-size:14px}#score small{font-size:12px}
+@media(min-width:960px) and (max-height:820px){
+ .lower article:not(.injury){padding:12px 15px;gap:7px 12px}
+ .lower .trend{height:clamp(38px,6vh,48px)}
+ .lower .end{padding-top:6px}
+ .training .plot{height:15vh}.training article{gap:9px}
+ .anatomy{height:25vh}
+}
+@media(max-width:959px){
+ .lower{grid-template-areas:"sleep status" "rest weight" "injury injury";gap:7px}
+ .lower article:not(.injury){padding:9px 12px;gap:5px 10px}
+ .lower .trend{height:36px}.lower .end{padding-top:4px}
+ .lower .figure{font-size:23px}.lower .figure em{font-size:11px}
+ .lower .injury .spot+.spot{padding-top:0}
+ .lower .line,.lower .line b,.lower .asof,.lower .when,#score small{font-size:11px}
+ .lower .mean:before{width:11px}.lower .mean{gap:4px}
+}
+@media(min-width:491px) and (max-width:959px) and (max-height:850px){
+ main,.lower{gap:6px}main{padding:6px 9px}
+ .training article,.lower article:not(.injury),.lower .injury{padding:6px 10px;gap:3px 9px}
+ .training .plot{height:79px}.training .note{min-height:0}
+ .muscles{gap:0!important}.muscle-list{gap:2px 14px}
+ .anatomy{height:103px}.muscles .note{display:none}
+ .muscles .row small:before{content:"按动作估算 · "}
+ .lower .trend{height:31px}.lower .end{padding-top:3px}.lower h2{font-size:14px}.lower h2 svg{width:17px;height:17px}
+ .lower .injury{grid-template-columns:auto 1fr 1fr;align-items:center;gap:12px}
+ .lower .injury>.row{grid-column:auto}.injury>.row small{display:none}
+ .lower .injury .spot{gap:0;padding:0}
+ .lower .figure{font-size:21px}#deep{font-size:10px;display:block;line-height:1.2;margin-top:2px}
+ .lower .flag{padding:1px 5px}
+}
+@media(min-width:491px) and (max-width:710px){
+ .lower .injury{grid-template-columns:1fr 1fr;gap:1px 10px}
+ .lower .injury>.row{grid-column:1/-1}.injury>.row small{display:block}
+ .lower h2{gap:4px}.lower .when,.lower .asof{font-size:10px}.lower .line b,.lower .line{font-size:10.5px}
+ .training .summary{display:flex}.training .detail{gap:0}.training .metric b{font-size:26px}
+}
+@media(max-width:490px){.lower{grid-template-areas:"sleep" "status" "rest" "weight" "injury"}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="group"><h1><svg viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 17h6l5-12 5 20 4-12 2 4h4"/></svg>运动看板 · 模拟数据</h1><div class="date" id="range"></div></div>
+<div class="switch" role="group" aria-label="训练统计周期"><button aria-pressed="true" data-days="0">本周</button><button data-days="7">近 7 天</button><button data-days="14">近 14 天</button></div>
+</header>
+<section class="training" aria-label="训练量" aria-live="polite">
+<article class="run">
+<div class="row"><h2><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="4" r="2"/><path d="M4 11l3-4 6 1 3 4h5M13 8l-4 7 6 2 1 5M8 13l-2 5H2"/></svg>跑步</h2><span class="key prev"></span></div>
+<div class="summary"><div class="metric"><b id="run"></b><span class="unit">km</span></div><div class="detail" id="runstats"></div></div>
+<div class="row statline"><div class="goal" id="rungoal"></div><span class="mean" id="runmean"></span></div><div class="plot" id="runplot"></div><div class="note" id="runsource"></div>
+</article>
+<article class="lift">
+<div class="row"><h2><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10v4m3-8v12m3-10v8m0-4h8m0-4v8m3-10v12m3-8v4" transform="rotate(-38 12 12)"/></svg>力量训练</h2><span class="key prev"></span></div>
+<div class="summary"><div class="metric"><b id="lift"></b><span class="unit">次</span></div><div class="detail" id="liftstats"></div></div>
+<div class="row statline"><div class="goal" id="liftgoal"></div><span class="mean" id="liftmean"></span></div><div class="plot" id="liftplot"></div><div class="note" id="liftsource"></div>
+</article>
+<article class="muscles"><div class="row"><h2><svg viewBox="0 0 24 24" stroke="currentColor" stroke-linejoin="round" fill="none" stroke-width="1.8"><path d="M8 3l-5 2-2 6 5 2 1-3v11h10V10l1 3 5-2-2-6-5-2a4 4 0 0 1-8 0Z"/></svg>肌群分布</h2><small id="muscleasof"></small></div>
+<div class="muscle-body"><div class="anatomy-wrap" id="anatomy"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 258 304" role="img" aria-label="主练肌群正面与背面，颜色越亮表示组数越多" class="anatomy">
+
+<g fill="#323b45" stroke="#151c21" stroke-width="1.15" stroke-linejoin="round">
+  <g transform="translate(4 1)">
+    <g stroke="#65717c" stroke-width=".85"><g>
+    <path d="M60 3C52 3 47 8 47 17L46 18L48 25L50 26Q51 31 53 32L52 39Q48 43 34 46Q20 47 19 66L15 86L14 95C9 101 9 116 6 129L2 138L1 146L4 145L5 141L5 150L9 156L13 154L14 144L13 132C18 119 26 113 26 99L31 86L34 74L39 91L41 107L38 122C30 142 30 166 37 188L38 202L36 212C32 223 37 238 40 254L41 269L38 278L31 286L31 290L44 291L50 285L50 267L52 242Q57 222 53 211L54 196Q60 175 59 157L60 154"/>
+  </g><g transform="translate(120 0) scale(-1 1)">
+    <path d="M60 3C52 3 47 8 47 17L46 18L48 25L50 26Q51 31 53 32L52 39Q48 43 34 46Q20 47 19 66L15 86L14 95C9 101 9 116 6 129L2 138L1 146L4 145L5 141L5 150L9 156L13 154L14 144L13 132C18 119 26 113 26 99L31 86L34 74L39 91L41 107L38 122C30 142 30 166 37 188L38 202L36 212C32 223 37 238 40 254L41 269L38 278L31 286L31 290L44 291L50 285L50 267L52 242Q57 222 53 211L54 196Q60 175 59 157L60 154"/>
+  </g></g>
+    <g>
+    <g>
+    <path d="M16 96Q9 103 7 130L13 131L24 102L24 95L20 101Z M18 126L27 108L26 98Z"/>
+    <path d="M12 133L7 132L3 140L2 146L6 141L6 149L9 155L12 154L13 144Z M42 270L49 269L50 282L46 288L32 289L32 286L39 278Z"/>
+  </g>
+    <path d="M53 34L59 49L38 45L51 40Z M53 35L60 38L60 50Z"/>
+    <path data-part="肩部" d="M40 47C26 45 20 54 20 68L29 65L36 57Z"/>
+    <path data-part="胸部" d="M41 48Q53 49 59 53L59 72Q46 80 35 70L30 65Z"/>
+    <path data-part="肱二头" d="M30 66Q17 69 17 91L20 97Q29 87 31 76L32 69Z"/>
+    <path data-part="肱三头" d="M31 77L34 72Q34 85 25 95Z"/>
+    <path data-part="背部" d="M35 72L45 77L39 87Z"/>
+    <path data-part="核心" d="M59 75L59 86L49 86L49 79Z M59 87V98L49 97L49 88Z M59 99V110L49 108L49 99Z M59 111V136L51 124L49 110Z M47 78L40 88L42 106L39 117L50 123L47 108Z"/>
+    <path data-part="臀部" d="M39 119L44 124L34 148Z"/>
+    <path data-part="内收肌" d="M45 125L58 139L58 161L54 176L52 151Z"/>
+    <path data-part="股四头" d="M44 129C33 142 29 164 38 190L44 193L40 166Z M45 128Q55 156 47 188Q38 174 45 128Z M53 158Q57 179 52 195L47 192Z"/>
+    <path d="M39 195L45 197L52 196L50 204L44 207L40 204Z M44 210L49 208L46 260Z"/>
+    <path data-part="小腿" d="M39 207Q31 220 42 257L44 267L42 220Z M51 208Q57 225 48 250Z"/>
+  </g><g transform="translate(120 0) scale(-1 1)">
+    <g>
+    <path d="M16 96Q9 103 7 130L13 131L24 102L24 95L20 101Z M18 126L27 108L26 98Z"/>
+    <path d="M12 133L7 132L3 140L2 146L6 141L6 149L9 155L12 154L13 144Z M42 270L49 269L50 282L46 288L32 289L32 286L39 278Z"/>
+  </g>
+    <path d="M53 34L59 49L38 45L51 40Z M53 35L60 38L60 50Z"/>
+    <path data-part="肩部" d="M40 47C26 45 20 54 20 68L29 65L36 57Z"/>
+    <path data-part="胸部" d="M41 48Q53 49 59 53L59 72Q46 80 35 70L30 65Z"/>
+    <path data-part="肱二头" d="M30 66Q17 69 17 91L20 97Q29 87 31 76L32 69Z"/>
+    <path data-part="肱三头" d="M31 77L34 72Q34 85 25 95Z"/>
+    <path data-part="背部" d="M35 72L45 77L39 87Z"/>
+    <path data-part="核心" d="M59 75L59 86L49 86L49 79Z M59 87V98L49 97L49 88Z M59 99V110L49 108L49 99Z M59 111V136L51 124L49 110Z M47 78L40 88L42 106L39 117L50 123L47 108Z"/>
+    <path data-part="臀部" d="M39 119L44 124L34 148Z"/>
+    <path data-part="内收肌" d="M45 125L58 139L58 161L54 176L52 151Z"/>
+    <path data-part="股四头" d="M44 129C33 142 29 164 38 190L44 193L40 166Z M45 128Q55 156 47 188Q38 174 45 128Z M53 158Q57 179 52 195L47 192Z"/>
+    <path d="M39 195L45 197L52 196L50 204L44 207L40 204Z M44 210L49 208L46 260Z"/>
+    <path data-part="小腿" d="M39 207Q31 220 42 257L44 267L42 220Z M51 208Q57 225 48 250Z"/>
+  </g>
+  </g>
+  <g transform="translate(134 1)">
+    <g stroke="#65717c" stroke-width=".85"><g>
+    <path d="M60 3C52 3 47 8 47 17L46 18L48 25L50 26Q51 31 53 32L52 39Q48 43 34 46Q20 47 19 66L15 86L14 95C9 101 9 116 6 129L2 138L1 146L4 145L5 141L5 150L9 156L13 154L14 144L13 132C18 119 26 113 26 99L31 86L34 74L39 91L41 107L38 122C30 142 30 166 37 188L38 202L36 212C32 223 37 238 40 254L41 269L38 278L31 286L31 290L44 291L50 285L50 267L52 242Q57 222 53 211L54 196Q60 175 59 157L60 154"/>
+  </g><g transform="translate(120 0) scale(-1 1)">
+    <path d="M60 3C52 3 47 8 47 17L46 18L48 25L50 26Q51 31 53 32L52 39Q48 43 34 46Q20 47 19 66L15 86L14 95C9 101 9 116 6 129L2 138L1 146L4 145L5 141L5 150L9 156L13 154L14 144L13 132C18 119 26 113 26 99L31 86L34 74L39 91L41 107L38 122C30 142 30 166 37 188L38 202L36 212C32 223 37 238 40 254L41 269L38 278L31 286L31 290L44 291L50 285L50 267L52 242Q57 222 53 211L54 196Q60 175 59 157L60 154"/>
+  </g></g>
+    <g>
+    <g>
+    <path d="M16 96Q9 103 7 130L13 131L24 102L24 95L20 101Z M18 126L27 108L26 98Z"/>
+    <path d="M12 133L7 132L3 140L2 146L6 141L6 149L9 155L12 154L13 144Z M42 270L49 269L50 282L46 288L32 289L32 286L39 278Z"/>
+  </g>
+    <path data-part="背部" d="M53 34L59 36L59 79L41 54L35 47L50 42Z M42 57L57 80L47 94L36 82L33 65Z M59 81L59 113L50 116L48 95Z M38 86L46 95L49 117L41 113L42 102Z"/>
+    <path data-part="肩部" d="M35 47C21 47 19 58 20 68L31 64L40 55Z"/>
+    <path data-part="肱三头" d="M31 65L26 68Q17 74 16 93L21 89L27 74L25 94Q32 85 33 73Z"/>
+    <path data-part="臀部" d="M41 115L52 118L59 123L59 145Q52 153 34 145L35 134Z"/>
+    <path data-part="内收肌" d="M52 151L58 148L57 174Z"/>
+    <path data-part="腘绳肌" d="M34 147L42 150L41 166L46 191L40 199Q31 171 34 147Z M44 150L50 151L55 177L52 198L47 188L43 166Z"/>
+    <path data-part="股四头" d="M34 144L33 164L36 183Q28 159 34 144Z"/>
+    <path d="M40 200L46 194L51 200L47 210L44 213Z"/>
+    <path data-part="小腿" d="M39 204L44 215L43 240L37 236Q33 222 39 204Z M51 204L46 216L45 242L51 239Q56 222 51 204Z"/>
+    <path d="M38 239L44 245L51 242L48 267L43 267Z"/>
+  </g><g transform="translate(120 0) scale(-1 1)">
+    <g>
+    <path d="M16 96Q9 103 7 130L13 131L24 102L24 95L20 101Z M18 126L27 108L26 98Z"/>
+    <path d="M12 133L7 132L3 140L2 146L6 141L6 149L9 155L12 154L13 144Z M42 270L49 269L50 282L46 288L32 289L32 286L39 278Z"/>
+  </g>
+    <path data-part="背部" d="M53 34L59 36L59 79L41 54L35 47L50 42Z M42 57L57 80L47 94L36 82L33 65Z M59 81L59 113L50 116L48 95Z M38 86L46 95L49 117L41 113L42 102Z"/>
+    <path data-part="肩部" d="M35 47C21 47 19 58 20 68L31 64L40 55Z"/>
+    <path data-part="肱三头" d="M31 65L26 68Q17 74 16 93L21 89L27 74L25 94Q32 85 33 73Z"/>
+    <path data-part="臀部" d="M41 115L52 118L59 123L59 145Q52 153 34 145L35 134Z"/>
+    <path data-part="内收肌" d="M52 151L58 148L57 174Z"/>
+    <path data-part="腘绳肌" d="M34 147L42 150L41 166L46 191L40 199Q31 171 34 147Z M44 150L50 151L55 177L52 198L47 188L43 166Z"/>
+    <path data-part="股四头" d="M34 144L33 164L36 183Q28 159 34 144Z"/>
+    <path d="M40 200L46 194L51 200L47 210L44 213Z"/>
+    <path data-part="小腿" d="M39 204L44 215L43 240L37 236Q33 222 39 204Z M51 204L46 216L45 242L51 239Q56 222 51 204Z"/>
+    <path d="M38 239L44 245L51 242L48 267L43 267Z"/>
+  </g>
+  </g>
+</g>
+</svg>
+</div><div class="muscle-list" id="musclelist"></div></div>
+<div class="note" id="musclenote"></div></article>
+</section>
+<section class="lower" aria-label="最近恢复情况">
+<article class="sleep">
+<div class="row"><h2><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linejoin="round"><path d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z"/></svg>睡眠</h2><small class="asof"></small></div>
+<div><div class="figure" id="duration"></div><small id="deep"></small></div>
+<div class="trend" id="night"></div><div class="line end" id="avg"></div>
+</article>
+<article class="state">
+<div class="row"><h2><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg>身体状态</h2><small class="asof"></small></div>
+<div class="figure" id="hrv"></div>
+<div class="trend" id="hrvplot"></div>
+<div class="line end" id="pulse"></div>
+</article>
+<article class="rest">
+<div class="row"><h2><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linejoin="round"><path d="M12 21C9 18 2 13 2 8a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3c0 5-7 10-10 13Z"/><path d="M3 11h5l2-3 3 7 2-4h6"/></svg>静息心率</h2><small class="when" id="restdate"></small></div>
+<div class="figure" id="restvalue"></div><div class="trend" id="restplot"></div>
+<div class="line end" id="restavg"></div>
+</article>
+<article class="weight">
+<div class="row"><h2><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M7 9q5-5 10 0M12 12l3-4"/></svg>体重</h2><small class="when" id="weightdate"></small></div>
+<div class="figure" id="weightvalue"></div><div class="trend" id="weightplot"></div>
+<div class="line end" id="weightavg"></div>
+</article>
+<article class="injury"><div class="row"><h2>力量记录来源</h2><small>所选周期</small></div>
+<div class="spot" id="paired"></div><div class="spot" id="single"></div>
+</section>
+<footer><span id="fresh"></span><span id="sources"></span></footer>
+</main>
+<div id="tip" hidden></div>
+<script>
+const data={"rows": [{"day": "2025-04-21", "watch": true, "app": true, "km": 0.0, "runs": 0, "manual": false, "runCheck": false, "lifts": 1, "missing": 0, "watchOnly": 0, "check": false, "sets": 9, "kg": 1440.0, "muscles": {"胸部": {"哑铃卧推": 3, "杠铃卧推": 3}, "肱二头": {"哑铃弯举": 3}}, "partial": false, "sleep": 24500, "score": 74, "deep": 4510, "rhr": 51, "hrv": 52, "weight": 72.0, "watchKg": 72.0, "appKg": null}, {"day": "2025-04-22", "watch": true, "app": true, "km": 3.837, "runs": 1, "manual": false, "runCheck": false, "lifts": 0, "missing": 0, "watchOnly": 0, "check": false, "sets": 0, "kg": 0, "muscles": {}, "partial": false, "sleep": 26023, "score": 87, "deep": 5027, "rhr": 58, "hrv": 61, "weight": 72.3, "watchKg": 72.3, "appKg": null}, {"day": "2025-04-23", "watch": true, "app": true, "km": 0.0, "runs": 0, "manual": false, "runCheck": false, "lifts": 1, "missing": 0, "watchOnly": 0, "check": false, "sets": 15, "kg": 2400.0, "muscles": {"股四头": {"深蹲": 5, "腿举": 5}, "臀部": {"坐姿髋外展": 5}}, "partial": false, "sleep": 27546, "score": 78, "deep": 5544, "rhr": 55, "hrv": 70, "weight": 72.6, "watchKg": 72.6, "appKg": null}, {"day": "2025-04-24", "watch": true, "app": true, "km": 0.0, "runs": 0, "manual": false, "runCheck": false, "lifts": 0, "missing": 0, "watchOnly": 0, "check": false, "sets": 0, "kg": 0, "muscles": {}, "partial": false, "sleep": 29069, "score": 91, "deep": 6061, "rhr": 52, "hrv": 58, "weight": 72.2, "watchKg": 72.2, "appKg": null}, {"day": "2025-04-25", "watch": true, "app": true, "km": 0.0, "runs": 0, "manual": false, "runCheck": false, "lifts": 1, "missing": 0, "watchOnly": 0, "check": false, "sets": 12, "kg": 1920.0, "muscles": {"背部": {"高位下拉": 4}, "肩部": {"侧平举": 4}, "胸部": {"器械推胸": 4}}, "partial": false, "sleep": 30592, "score": 82, "deep": 6578, "rhr": 59, "hrv": 67, "weight": 72.5, "watchKg": 72.5, "appKg": null}, {"day": "2025-04-26", "watch": true, "app": true, "km": 4.385, "runs": 1, "manual": false, "runCheck": false, "lifts": 0, "missing": 0, "watchOnly": 0, "check": false, "sets": 0, "kg": 0, "muscles": {}, "partial": false, "sleep": 25915, "score": 95, "deep": 4695, "rhr": 56, "hrv": 55, "weight": 72.1, "watchKg": 72.1, "appKg": null}, {"day": "2025-04-27", "watch": true, "app": true, "km": 0.0, "runs": 0, "manual": false, "runCheck": false, "lifts": 1, "missing": 0, "watchOnly": 0, "check": false, "sets": 9, "kg": 1440.0, "muscles": {"股四头": {"哑铃箭步蹲": 3}, "肩部": {"哑铃推肩": 3}, "腘绳肌": {"罗马尼亚硬拉": 3}}, "partial": false, "sleep": 27438, "score": 86, "deep": 5212, "rhr": 53, "hrv": 64, "weight": 72.4, "watchKg": 72.4, "appKg": null}, {"day": "2025-04-28", "watch": true, "app": true, "km": 0.0, "runs": 0, "manual": false, "runCheck": false, "lifts": 1, "missing": 0, "watchOnly": 0, "check": false, "sets": 12, "kg": 1920.0, "muscles": {"胸部": {"哑铃卧推": 4, "杠铃卧推": 4}, "肱二头": {"哑铃弯举": 4}}, "partial": false, "sleep": 28961, "score": 77, "deep": 5729, "rhr": 60, "hrv": 52, "weight": 72.0, "watchKg": 72.0, "appKg": null}, {"day": "2025-04-29", "watch": true, "app": true, "km": 4.796, "runs": 1, "manual": false, "runCheck": false, "lifts": 0, "missing": 0, "watchOnly": 0, "check": false, "sets": 0, "kg": 0, "muscles": {}, "partial": false, "sleep": 30484, "score": 90, "deep": 6246, "rhr": 57, "hrv": 61, "weight": 72.3, "watchKg": 72.3, "appKg": null}, {"day": "2025-04-30", "watch": true, "app": true, "km": 0.0, "runs": 0, "manual": false, "runCheck": false, "lifts": 1, "missing": 0, "watchOnly": 0, "check": false, "sets": 9, "kg": 1440.0, "muscles": {"股四头": {"深蹲": 3, "腿举": 3}, "臀部": {"坐姿髋外展": 3}}, "partial": false, "sleep": 25807, "score": 81, "deep": 6763, "rhr": 54, "hrv": 70, "weight": 72.6, "watchKg": 72.6, "appKg": null}, {"day": "2025-05-01", "watch": true, "app": true, "km": 0.0, "runs": 0, "manual": false, "runCheck": false, "lifts": 0, "missing": 0, "watchOnly": 0, "check": false, "sets": 0, "kg": 0, "muscles": {}, "partial": false, "sleep": 27330, "score": 94, "deep": 4880, "rhr": 51, "hrv": 58, "weight": 72.2, "watchKg": 72.2, "appKg": null}, {"day": "2025-05-02", "watch": true, "app": true, "km": 0.0, "runs": 0, "manual": false, "runCheck": false, "lifts": 1, "missing": 0, "watchOnly": 0, "check": false, "sets": 15, "kg": 2400.0, "muscles": {"背部": {"高位下拉": 5}, "肩部": {"侧平举": 5}, "胸部": {"器械推胸": 5}}, "partial": false, "sleep": 28853, "score": 85, "deep": 5397, "rhr": 58, "hrv": 67, "weight": 72.5, "watchKg": 72.5, "appKg": null}, {"day": "2025-05-03", "watch": true, "app": true, "km": 5.344, "runs": 1, "manual": false, "runCheck": false, "lifts": 0, "missing": 0, "watchOnly": 0, "check": false, "sets": 0, "kg": 0, "muscles": {}, "partial": false, "sleep": 30376, "score": 76, "deep": 5914, "rhr": 55, "hrv": 55, "weight": 72.1, "watchKg": 72.1, "appKg": null}, {"day": "2025-05-04", "watch": true, "app": true, "km": 0.0, "runs": 0, "manual": false, "runCheck": false, "lifts": 1, "missing": 0, "watchOnly": 0, "check": false, "sets": 12, "kg": 1920.0, "muscles": {"股四头": {"哑铃箭步蹲": 4}, "肩部": {"哑铃推肩": 4}, "腘绳肌": {"罗马尼亚硬拉": 4}}, "partial": false, "sleep": 25699, "score": 89, "deep": 6431, "rhr": 52, "hrv": 64, "weight": 72.4, "watchKg": 72.4, "appKg": null}, {"day": "2025-05-05", "watch": true, "app": true, "km": 0.0, "runs": 0, "manual": false, "runCheck": false, "lifts": 1, "missing": 0, "watchOnly": 0, "check": false, "sets": 15, "kg": 2400.0, "muscles": {"胸部": {"哑铃卧推": 5, "杠铃卧推": 5}, "肱二头": {"哑铃弯举": 5}}, "partial": false, "sleep": 27222, "score": 80, "deep": 4548, "rhr": 59, "hrv": 52, "weight": 72.0, "watchKg": 72.0, "appKg": null}, {"day": "2025-05-06", "watch": true, "app": true, "km": 5.755, "runs": 1, "manual": false, "runCheck": false, "lifts": 0, "missing": 0, "watchOnly": 0, "check": false, "sets": 0, "kg": 0, "muscles": {}, "partial": false, "sleep": 28745, "score": 93, "deep": 5065, "rhr": 56, "hrv": 61, "weight": 72.3, "watchKg": 72.3, "appKg": null}, {"day": "2025-05-07", "watch": true, "app": true, "km": 0.0, "runs": 0, "manual": false, "runCheck": false, "lifts": 1, "missing": 0, "watchOnly": 0, "check": false, "sets": 12, "kg": 1920.0, "muscles": {"股四头": {"深蹲": 4, "腿举": 4}, "臀部": {"坐姿髋外展": 4}}, "partial": false, "sleep": 30268, "score": 84, "deep": 5582, "rhr": 53, "hrv": 70, "weight": 72.6, "watchKg": 72.6, "appKg": null}, {"day": "2025-05-08", "watch": true, "app": true, "km": 0.0, "runs": 0, "manual": false, "runCheck": false, "lifts": 0, "missing": 0, "watchOnly": 0, "check": false, "sets": 0, "kg": 0, "muscles": {}, "partial": false, "sleep": 25591, "score": 75, "deep": 6099, "rhr": 60, "hrv": 58, "weight": 72.2, "watchKg": 72.2, "appKg": null}, {"day": "2025-05-09", "watch": true, "app": true, "km": 0.0, "runs": 0, "manual": false, "runCheck": false, "lifts": 1, "missing": 0, "watchOnly": 0, "check": false, "sets": 9, "kg": 1440.0, "muscles": {"背部": {"高位下拉": 3}, "肩部": {"侧平举": 3}, "胸部": {"器械推胸": 3}}, "partial": false, "sleep": 27114, "score": 88, "deep": 6616, "rhr": 57, "hrv": 67, "weight": 72.5, "watchKg": 72.5, "appKg": null}, {"day": "2025-05-10", "watch": true, "app": true, "km": 6.303, "runs": 1, "manual": false, "runCheck": false, "lifts": 0, "missing": 0, "watchOnly": 0, "check": false, "sets": 0, "kg": 0, "muscles": {}, "partial": false, "sleep": 28637, "score": 79, "deep": 4733, "rhr": 54, "hrv": 55, "weight": 72.1, "watchKg": 72.1, "appKg": null}, {"day": "2025-05-11", "watch": true, "app": true, "km": 0.0, "runs": 0, "manual": false, "runCheck": false, "lifts": 1, "missing": 0, "watchOnly": 0, "check": false, "sets": 15, "kg": 2400.0, "muscles": {"股四头": {"哑铃箭步蹲": 5}, "肩部": {"哑铃推肩": 5}, "腘绳肌": {"罗马尼亚硬拉": 5}}, "partial": false, "sleep": 30160, "score": 92, "deep": 5250, "rhr": 51, "hrv": 64, "weight": 72.4, "watchKg": 72.4, "appKg": null}, {"day": "2025-05-12", "watch": true, "app": true, "km": 0.0, "runs": 0, "manual": false, "runCheck": false, "lifts": 1, "missing": 0, "watchOnly": 0, "check": false, "sets": 9, "kg": 1440.0, "muscles": {"胸部": {"哑铃卧推": 3, "杠铃卧推": 3}, "肱二头": {"哑铃弯举": 3}}, "partial": false, "sleep": 25483, "score": 83, "deep": 5767, "rhr": 58, "hrv": 52, "weight": 72.0, "watchKg": 72.0, "appKg": null}, {"day": "2025-05-13", "watch": true, "app": true, "km": 6.714, "runs": 1, "manual": false, "runCheck": false, "lifts": 0, "missing": 0, "watchOnly": 0, "check": false, "sets": 0, "kg": 0, "muscles": {}, "partial": false, "sleep": 27006, "score": 74, "deep": 6284, "rhr": 55, "hrv": 61, "weight": 72.3, "watchKg": 72.3, "appKg": null}, {"day": "2025-05-14", "watch": true, "app": true, "km": 0.0, "runs": 0, "manual": false, "runCheck": false, "lifts": 1, "missing": 0, "watchOnly": 0, "check": false, "sets": 15, "kg": 2400.0, "muscles": {"股四头": {"深蹲": 5, "腿举": 5}, "臀部": {"坐姿髋外展": 5}}, "partial": false, "sleep": 28529, "score": 87, "deep": 6801, "rhr": 52, "hrv": 70, "weight": 72.6, "watchKg": 72.6, "appKg": null}, {"day": "2025-05-15", "watch": true, "app": true, "km": 0.0, "runs": 0, "manual": false, "runCheck": false, "lifts": 0, "missing": 0, "watchOnly": 0, "check": false, "sets": 0, "kg": 0, "muscles": {}, "partial": false, "sleep": 30052, "score": 78, "deep": 4918, "rhr": 59, "hrv": 58, "weight": 72.2, "watchKg": 72.2, "appKg": null}, {"day": "2025-05-16", "watch": true, "app": true, "km": 0.0, "runs": 0, "manual": false, "runCheck": false, "lifts": 1, "missing": 1, "watchOnly": 0, "check": false, "sets": 12, "kg": 1920.0, "muscles": {"背部": {"高位下拉": 4}, "肩部": {"侧平举": 4}, "胸部": {"器械推胸": 4}}, "partial": false, "sleep": 25375, "score": 91, "deep": 5435, "rhr": 56, "hrv": 67, "weight": 72.5, "watchKg": 72.5, "appKg": null}, {"day": "2025-05-17", "watch": true, "app": true, "km": 7.262, "runs": 1, "manual": false, "runCheck": false, "lifts": 0, "missing": 0, "watchOnly": 0, "check": false, "sets": 0, "kg": 0, "muscles": {}, "partial": false, "sleep": 26898, "score": 82, "deep": 5952, "rhr": 53, "hrv": 55, "weight": 72.1, "watchKg": 72.1, "appKg": null}, {"day": "2025-05-18", "watch": true, "app": true, "km": 0.0, "runs": 0, "manual": false, "runCheck": false, "lifts": 1, "missing": 0, "watchOnly": 0, "check": false, "sets": 9, "kg": 1440.0, "muscles": {"股四头": {"哑铃箭步蹲": 3}, "肩部": {"哑铃推肩": 3}, "腘绳肌": {"罗马尼亚硬拉": 3}}, "partial": false, "sleep": 28421, "score": 95, "deep": 6469, "rhr": 60, "hrv": 64, "weight": 72.4, "watchKg": 72.4, "appKg": null}], "goals": {"runs": 2, "lifts": 4}, "regions": ["胸部", "背部", "肩部", "肱二头", "肱三头", "核心", "臀部", "股四头", "腘绳肌", "内收肌", "小腿", "复合"], "warning": false, "ratio": 1.05, "balanced": true, "watchTime": "05/18 20:00", "sleepTime": "05/18 20:00", "appTime": "05/18 20:00"};
+const $=id=>document.getElementById(id), rows=data.rows, latest=rows[rows.length-1];
+const md=d=>d.slice(5).replace('-','/'), short=d=>md(d).replace(/^0/,'').replace('/0','/');
+const week='一二三四五六日', wd=d=>(new Date(d+'T00:00:00Z').getUTCDay()+6)%7;
+const sum=(a,k)=>a.reduce((s,r)=>s+r[k],0);
+const hours=s=>s==null?'—':Math.floor(Math.round(s/60)/60)+' 时 '+String(Math.round(s/60)%60).padStart(2,'0')+' 分';
+const km=x=>x.toFixed(2), vols=n=>n.toLocaleString('en-US',{maximumFractionDigits:1});
+const tip=$('tip');
+function hint(el,text){
+ el.tabIndex=0;el.setAttribute('aria-label',text);
+ el.onfocus=el.onmouseenter=()=>{
+   tip.textContent=text;tip.hidden=false;
+   const box=el.getBoundingClientRect();
+   tip.style.left=Math.max(5,Math.min(innerWidth-tip.offsetWidth-8,box.left+(box.width-tip.offsetWidth)/2))+'px';
+   tip.style.top=(box.top>tip.offsetHeight+10?box.top-tip.offsetHeight-6:box.bottom+6)+'px';
+ };
+ el.onblur=el.onmouseleave=()=>tip.hidden=true;
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')tip.hidden=true});
+const textDay=(r,k)=>k==='km'?(r.runs?km(r.km)+' km'+(r.manual?' · 补录':''):'未见记录'):
+ (r.lifts?(r.sets?r.sets+' 组 · '+vols(r.kg)+' kg':'仅手表，组数未知'):'未见记录');
+function meanLine(parent,fraction){
+ const line=document.createElement('div');
+ line.className='meanline';
+ const rule=document.createElement('i');
+ rule.style.bottom=(fraction*100)+'%';
+ line.appendChild(rule);
+ parent.prepend(line);
+}
+const thisWeek=rows.slice(-1-wd(latest.day));
+function goal(id,key){
+ const achieved=sum(thisWeek,key), target=data.goals[key];
+ const uncertain=thisWeek.some(r=>key==='runs'?(!r.watch||r.runCheck):(!r.app||!r.watch||r.check));
+ const progress=Array.from({length:target},(_,i)=>'<i class="'+(i<achieved?'done':'')+'"></i>').join('');
+ $(id).innerHTML='<span class="progress">'+progress+'</span>本周目标 <b>'+(!achieved&&uncertain?'—':achieved)+' / '+target+' 次</b>';
+}
+function bars(id,a,b,n,k){
+ const p=$(id), max=Math.max(.1,...a.concat(b).map(r=>r[k]));
+ p.replaceChildren();p.style.gridTemplateColumns='repeat('+n+',1fr)';
+ const valid=a.every(r=>k==='km'?r.watch&&!r.runCheck:r.app);
+ const avg=valid?sum(a,k)/a.length:null;
+ if(avg!=null)meanLine(p,avg/max);
+ const label=k==='km'?km(avg??0)+' km':Number((avg??0).toFixed(1))+' 组';
+ $(k==='km'?'runmean':'liftmean').innerHTML=valid?'日均 <b>'+label+'</b>':'日均待核对';
+ for(let i=0;i<n;i++){
+   const col=document.createElement('div'), r=a[i], old=b[i];
+   col.className='col'+(r?'':' future')+(r===latest?' today':'')+(n>7?' dense':'');
+   const bar=(x,prev)=>'<i class="'+(prev?'old':'')+'" style="height:'+x/max*100+'%">'+
+     (!prev&&x?'<span>'+(k==='km'?km(x):x)+'</span>':'')+'</i>';
+   const lab=n===7?'周'+week[(wd(a[0].day)+i)%7]:r.day.slice(-2);
+   col.innerHTML=bar(old[k],true)+bar(r?.[k]??0,false)+'<label>'+lab+'</label>';
+   const previous=md(old.day)+'  '+textDay(old,k);
+   hint(col,r?md(r.day)+'  '+textDay(r,k)+'\n'+previous:'上周 '+previous);
+   p.appendChild(col);
+ }
+}
+function render(days){
+ tip.hidden=true;
+ const len=days||thisWeek.length, start=rows.length-len, a=days?rows.slice(start):thisWeek;
+ // Keep all seven reference columns. Only compare totals through the current weekday.
+ const reference=rows.slice(start-(days||7),start), b=reference.slice(0,len);
+ document.querySelectorAll('button').forEach(btn=>btn.setAttribute('aria-pressed',String(+btn.dataset.days===days)));
+ $('range').textContent=latest.day.slice(0,4)+'  ·  '+short(a[0].day)+' – '+short(latest.day)+'  周'+week[wd(latest.day)];
+ const prev=days?'前 '+days+' 天':'上周同期';
+ document.querySelectorAll('.prev').forEach(el=>el.textContent=days?prev:'上周全周');
+ const incomplete=x=>x.some(r=>!r.watch||!r.app);
+ const lifts=sum(a,'lifts'), sets=sum(a,'sets'), unmatched=sum(a,'missing'), manual=sum(a,'manual');
+ goal('rungoal','runs');goal('liftgoal','lifts');
+ const distance=x=>sum(x,'runs')?km(sum(x,'km')):'—', count=x=>sum(x,'lifts')||'—';
+ $('run').textContent=distance(a);$('lift').textContent=count(a);
+ $('runstats').innerHTML='<div><b>'+(sum(a,'runs')||'—')+'</b> 次跑步</div><small>'+prev+' '+distance(b)+' km</small>';
+ $('liftstats').innerHTML='<div><b>'+(sets||'—')+'</b> 组 · '+(sets?vols(sum(a,'kg')):'—')+' kg</div><small>'+prev+' '+count(b)+' 次 · '+(sum(b,'sets')||'—')+' 组</small>';
+ bars('runplot',a,reference,days||7,'km');bars('liftplot',a,reference,days||7,'sets');
+ renderMuscles(a);recovery(a);
+ $('runsource').textContent=a.concat(reference).some(r=>r.runCheck)?'跑步距离待核对，冲突补录未叠加':
+   (sum(a,'runs')?'每日公里数  ·  '+(manual?'含核实补录 '+km(sum(a.filter(r=>r.manual),'km'))+' km':'Garmin 记录'):'本期未见跑步记录')+
+   (sum(reference,'manual')?(days?'  ·  对比期含补录':'  ·  上周含补录'):'');
+ let msg=sets?'训记组数含热身':'未见训记组数';
+ if(a.concat(reference).some(r=>r.check))msg+=' · 双端配对待核对';
+ else if(sum(a,'watchOnly'))msg+=' · '+sum(a,'watchOnly')+' 次仅手表，无组数';
+ else if(unmatched)msg+=' · '+unmatched+' 次仅训记';
+ if(a.some(r=>r.partial))msg+=' · 容量不全';
+ if(unmatched&&!sum(a,'watchOnly'))msg+=' · 手表负荷不全';
+ if(data.ratio!=null)hint($('liftsource'),md(latest.day)+'  Garmin 负荷比 '+data.ratio.toFixed(2)+'\n仅覆盖手表记录的活动');
+ $('liftsource').textContent=msg;
+ const stale=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai'}).format(new Date())!==latest.day;
+ const issue=data.warning||incomplete(a)||incomplete(reference);
+ $('fresh').className=issue||stale?'warn':'';
+ $('fresh').innerHTML='<i></i>'+(stale?'历史快照 · ':'')+(issue?'覆盖待核对 · 活动 '+a.filter(r=>r.watch).length+'/'+len+' 天 · 训记 '+a.filter(r=>r.app).length+'/'+len+' 天':'本地快照')+'  '+md(latest.day);
+ $('sources').textContent='Garmin 活动 '+data.watchTime+'　睡眠 '+data.sleepTime+'　训记 '+data.appTime;
+}
+function renderMuscles(a){
+ const groups=new Map(data.regions.map(name=>[name,new Map()]));
+ for(const day of a)for(const [part,moves] of Object.entries(day.muscles)){
+   if(!groups.has(part))groups.set(part,new Map());
+   const pool=groups.get(part);
+   for(const [name,count] of Object.entries(moves))pool.set(name,(pool.get(name)||0)+count);
+ }
+ const items=[...groups].map(([name,moves])=>({name,moves,n:[...moves.values()].reduce((a,b)=>a+b,0)}))
+    .filter(item=>item.name!=='复合'||item.n).sort((a,b)=>b.n-a.n);
+ const max=Math.max(1,...items.map(m=>m.n));
+ const list=$('musclelist');
+ list.replaceChildren();
+ for(const {name,moves,n} of items){
+   const color=!n?'#39434e':name==='待分类'||name==='复合'?'#e8b576':
+       'hsl(172 67% '+(25+46*n/max)+'%)';
+   const row=document.createElement('div');
+   row.className='part'+(n?'':' dim');
+   row.style.setProperty('--tone',color);
+   row.innerHTML='<span>'+name+'</span><span class="track"><i style="width:'+100*n/max+'%"></i></span><b>'+(n||'—')+'</b>';
+   const tipText=name+'  '+(n?n+' 组':'未见主练组')+[...moves].map(([m,c])=>'\n'+m+'  '+c+' 组').join('');
+   hint(row,tipText);
+   const shapes=$('anatomy').querySelectorAll('[data-part="'+name+'"]');
+   const light=active=>shapes.forEach(s=>{s.style.fill=active?'#eefff6':color});
+   light(false);
+   for(const evt of ['mouseenter','focus'])row.addEventListener(evt,()=>light(true));
+   for(const evt of ['mouseleave','blur'])row.addEventListener(evt,()=>light(false));
+   for(const path of shapes){
+     path.onmouseenter=()=>{row.onmouseenter();row.classList.add('active');light(true)};
+     path.onmouseleave=()=>{row.onmouseleave();row.classList.remove('active');light(false)};
+   }
+   list.appendChild(row);
+ }
+ $('muscleasof').textContent='主练组数 · '+sum(a,'sets')+' 组';
+ $('musclenote').textContent='按动作估算 · 颜色越亮，组数越多';
+}
+function trend(id,k,fmt,a){
+ const v=a.map(r=>r[k]).filter(x=>x!=null);
+ const hi=Math.max(...v),lo=Math.min(...v), color='var(--c)';
+ const lastDay=a.filter(r=>r[k]!=null).pop();
+ const scale=k==='weight'?Math.max(0.5,hi-lo):hi-lo;
+ const y=x=>hi===lo?28:28-35*(x-(hi+lo)/2)/scale, x=i=>a.length===1?150:6+288*i/(a.length-1);
+ let line='',dots='';
+ a.forEach((r,i)=>{
+    if(r[k]==null)return;
+    line+=(line&&(k==='weight'||a[i-1][k]!=null)?'L':'M')+x(i)+' '+y(r[k]);
+    dots+='<circle cx="'+x(i)+'" cy="'+y(r[k])+'" r="'+(r===lastDay?4:2.8)+'" fill="'+color+'"/>';
+ });
+ $(id).innerHTML='<svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 300 56" aria-hidden="true"><path d="'+line+'" stroke="'+color+'" fill="none" stroke-width="2.3" stroke-linejoin="round"/>'+dots+'</svg>';
+ if(!v.length)$(id).innerHTML='<span class="empty">暂无记录</span>';
+ const mean=v.length?v.reduce((a,b)=>a+b,0)/v.length:null;
+ if(mean!=null)meanLine($(id),1-y(mean)/56);
+ // Split at the midpoint between adjacent dots, including the edges of the plot.
+ a.forEach((r,i)=>{
+   const left=i===0?0:(x(i-1)+x(i))/2, right=i===a.length-1?300:(x(i)+x(i+1))/2;
+   const el=document.createElement('div');
+   el.className='sample';
+   el.style.left=left/3+'%';el.style.width=(right-left)/3+'%';
+   if(r[k]!=null){
+     el.style.setProperty('--x',(x(i)-left)/(right-left)*100+'%');
+     el.style.setProperty('--y',y(r[k])/56*100+'%');
+     el.appendChild(document.createElement('i'));
+   }
+   hint(el,md(r.day)+'  '+(r[k]==null?'未见记录':fmt(r[k],r)));
+   $(id).appendChild(el);
+ });
+ return {mean, count:v.length};
+}
+function averageLabel(stats,unit,format){
+ return '<span class="'+(stats.count?'mean':'')+'">'+(stats.count?stats.count+unit+'均值 <b>'+format(stats.mean)+'</b>':'暂无均值')+'</span>';
+}
+const kgText=value=>Number(value.toFixed(2)).toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:2});
+const weightSource=r=>r.watchKg!=null&&r.appKg!=null?(r.watchKg===r.appKg?'Garmin + 训记':'两端不同 · 取 Garmin'):r.watchKg!=null?'Garmin':'训记';
+function weightTip(value,r){
+ return kgText(value)+' kg · '+weightSource(r)+(r.watchKg!=null&&r.appKg!=null&&r.watchKg!==r.appKg?'\n训记 '+kgText(r.appKg)+' kg':'');
+}
+function vitals(a){
+ const rest=trend('restplot','rhr',v=>v+' bpm',a);
+ const lastRest=a.filter(r=>r.rhr!=null).pop();
+ $('restdate').textContent=lastRest?md(lastRest.day)+' · '+a.length+' 天趋势':'未见读数';
+ $('restvalue').innerHTML=(lastRest?.rhr??'—')+'<em>bpm</em>';
+ $('restavg').innerHTML=averageLabel(rest,' 天',n=>Number(n.toFixed(1))+' bpm')+'<span>Garmin</span>';
+ const selected=a.filter(r=>r.weight!=null);
+ // For a period with no weigh-ins, show a dated historical view instead of carrying forward a value.
+ const fallback=!selected.length&&a.length<14&&rows.slice(-14).some(r=>r.weight!=null);
+ const windowRows=fallback?rows.slice(-14):a;
+ const last=windowRows.filter(r=>r.weight!=null).pop();
+ const weights=trend('weightplot','weight',weightTip,windowRows);
+ const disagreement=windowRows.some(r=>r.watchKg!=null&&r.appKg!=null&&r.watchKg!==r.appKg);
+ $('weightdate').textContent=last?(fallback?(a===thisWeek?'本周':'本期')+'无记录 · 近 14 天':md(last.day)+' · '+windowRows.length+' 天趋势'):'本期未见记录';
+ $('weightvalue').innerHTML=(last?kgText(last.weight):'—')+'<em>kg</em>';
+ $('weightavg').innerHTML=averageLabel(weights,' 天',n=>kgText(n)+' kg')+'<span>'+(last?(fallback?md(last.day)+' ':'')+(disagreement?'有差异 · 取 Garmin':weightSource(last)):'Garmin + 训记')+'</span>';
+}
+function recovery(a){
+ document.querySelectorAll('.asof').forEach(el=>el.textContent=md(latest.day)+' · '+a.length+' 晚趋势');
+ $('duration').innerHTML=hours(latest.sleep).replace(' 时 ','<em>时</em>').replace(' 分','<em>分</em>');
+ const sleep=trend('night','sleep',hours,a);
+ $('avg').innerHTML=averageLabel(sleep,' 晚',hours)+'<span id="score"><div><b>'+(latest.score??'—')+'</b><small>睡眠分</small></div></span>';
+ $('deep').textContent='深睡 '+hours(latest.deep);
+ $('hrv').innerHTML=(latest.hrv??'—')+'<em>ms</em>';
+ const hrv=trend('hrvplot','hrv',v=>v+' ms',a);
+ $('pulse').innerHTML=averageLabel(hrv,' 晚',n=>Number(n.toFixed(1))+' ms')+(data.balanced?'<span class="flag">HRV 均衡</span>':'<span>夜间 HRV</span>');
+ vitals(a);
+ const watch=sum(a,'watchOnly'),app=sum(a,'missing');
+ $('paired').innerHTML='<div class="row"><b>双端配对</b><span class="flag">'+(sum(a,'lifts')-watch-app)+' 次</span></div><small>动作与重量来自训记，心率来自手表</small>';
+ $('single').innerHTML='<div class="row"><b>单端记录</b><span class="flag">'+(watch+app)+' 次</span></div><small>仅手表 '+watch+' 次 · 仅训记 '+app+' 次</small>';
+}
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>render(+b.dataset.days));
+render(0);
+</script>
+</body></html>

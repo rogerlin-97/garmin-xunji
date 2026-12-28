@@ -1,0 +1,16 @@
+.local/
+.env*
+.venv/
+*.log
+.DS_Store
+__pycache__/
+*.pyc
+*.fit
+*.csv
+*.json
+!xunji_mapping.json
+*.html
+!tools/sports.html
+!demo.html
+.garminconnect/
+data/

@@ -1,0 +1,382 @@
+{
+  "杠铃卧推": {
+    "category": "BENCH_PRESS",
+    "exercise": "BARBELL_BENCH_PRESS",
+    "mult": 1
+  },
+  "哑铃卧推": {
+    "category": "BENCH_PRESS",
+    "exercise": "DUMBBELL_BENCH_PRESS",
+    "mult": 2
+  },
+  "上斜哑铃卧推": {
+    "category": "BENCH_PRESS",
+    "exercise": "INCLINE_DUMBBELL_BENCH_PRESS",
+    "mult": 2
+  },
+  "上斜杠铃卧推": {
+    "category": "BENCH_PRESS",
+    "exercise": "INCLINE_BARBELL_BENCH_PRESS",
+    "mult": 1
+  },
+  "窄距卧推": {
+    "category": "BENCH_PRESS",
+    "exercise": "CLOSE_GRIP_BARBELL_BENCH_PRESS",
+    "mult": 1
+  },
+  "器械推胸": {
+    "category": "BENCH_PRESS",
+    "exercise": "SMITH_MACHINE_BENCH_PRESS",
+    "mult": 1
+  },
+  "蝴蝶机飞鸟": {
+    "category": "FLYE",
+    "exercise": "FLYE",
+    "mult": 1
+  },
+  "哑铃飞鸟": {
+    "category": "FLYE",
+    "exercise": "DUMBBELL_FLYE",
+    "mult": 2
+  },
+  "蝴蝶机反向飞鸟": {
+    "category": "FLYE",
+    "exercise": "INCLINE_REVERSE_FLYE",
+    "mult": 1
+  },
+  "反向飞鸟": {
+    "category": "FLYE",
+    "exercise": "INCLINE_REVERSE_FLYE",
+    "mult": 1
+  },
+  "绳索夹胸": {
+    "category": "FLYE",
+    "exercise": "CABLE_CROSSOVER",
+    "mult": 1
+  },
+  "引体向上": {
+    "category": "PULL_UP",
+    "exercise": "PULL_UP",
+    "mult": 1
+  },
+  "反手引体": {
+    "category": "PULL_UP",
+    "exercise": "CHIN_UP",
+    "mult": 1
+  },
+  "宽距下拉": {
+    "category": "PULL_UP",
+    "exercise": "LAT_PULLDOWN",
+    "mult": 1
+  },
+  "窄握把手下拉": {
+    "category": "PULL_UP",
+    "exercise": "CLOSE_GRIP_LAT_PULLDOWN",
+    "mult": 1
+  },
+  "反手下拉": {
+    "category": "PULL_UP",
+    "exercise": "REVERSE_GRIP_PULLDOWN",
+    "mult": 1
+  },
+  "杠铃划船": {
+    "category": "ROW",
+    "exercise": "BARBELL_ROW",
+    "mult": 1
+  },
+  "T-bar划船": {
+    "category": "ROW",
+    "exercise": "T_BAR_ROW",
+    "mult": 1
+  },
+  "Tbar划船": {
+    "category": "ROW",
+    "exercise": "T_BAR_ROW",
+    "mult": 1
+  },
+  "站姿哑铃划船": {
+    "category": "ROW",
+    "exercise": "DUMBBELL_ROW",
+    "mult": 2
+  },
+  "哑铃划船": {
+    "category": "ROW",
+    "exercise": "DUMBBELL_ROW",
+    "mult": 2
+  },
+  "坐姿划船": {
+    "category": "ROW",
+    "exercise": "SEATED_CABLE_ROW",
+    "mult": 1
+  },
+  "面拉": {
+    "category": "ROW",
+    "exercise": "FACE_PULL",
+    "mult": 1
+  },
+  "哑铃弯举": {
+    "category": "CURL",
+    "exercise": "DUMBBELL_BICEPS_CURL",
+    "mult": 2
+  },
+  "坐姿哑铃弯举": {
+    "category": "CURL",
+    "exercise": "SEATED_DUMBBELL_BICEPS_CURL",
+    "mult": 2
+  },
+  "站姿哑铃弯举": {
+    "category": "CURL",
+    "exercise": "STANDING_DUMBBELL_BICEPS_CURL",
+    "mult": 2
+  },
+  "杠铃弯举": {
+    "category": "CURL",
+    "exercise": "BARBELL_BICEPS_CURL",
+    "mult": 1
+  },
+  "集中弯举": {
+    "category": "CURL",
+    "exercise": "ONE_ARM_CONCENTRATION_CURL",
+    "mult": 1
+  },
+  "牧师凳弯举": {
+    "category": "CURL",
+    "exercise": "EZ_BAR_PREACHER_CURL",
+    "mult": 1
+  },
+  "坐姿单手牧师凳弯举": {
+    "category": "CURL",
+    "exercise": "ONE_ARM_PREACHER_CURL",
+    "mult": 1
+  },
+  "锤式弯举": {
+    "category": "CURL",
+    "exercise": "DUMBBELL_HAMMER_CURL",
+    "mult": 2
+  },
+  "绳索臂屈伸": {
+    "category": "TRICEPS_EXTENSION",
+    "exercise": "TRICEPS_PRESSDOWN",
+    "mult": 1
+  },
+  "绳索下压": {
+    "category": "TRICEPS_EXTENSION",
+    "exercise": "TRICEPS_PRESSDOWN",
+    "mult": 1
+  },
+  "直杆绳索下压": {
+    "category": "TRICEPS_EXTENSION",
+    "exercise": "TRICEPS_PRESSDOWN",
+    "mult": 1
+  },
+  "双杠臂屈伸": {
+    "category": "TRICEPS_EXTENSION",
+    "exercise": "BODY_WEIGHT_DIP",
+    "mult": 1
+  },
+  "仰卧臂屈伸": {
+    "category": "TRICEPS_EXTENSION",
+    "exercise": "LYING_EZ_BAR_TRICEPS_EXTENSION",
+    "mult": 1
+  },
+  "过顶臂屈伸": {
+    "category": "TRICEPS_EXTENSION",
+    "exercise": "OVERHEAD_DUMBBELL_TRICEPS_EXTENSION",
+    "mult": 2
+  },
+  "站姿杠铃推举": {
+    "category": "SHOULDER_PRESS",
+    "exercise": "BARBELL_SHOULDER_PRESS",
+    "mult": 1
+  },
+  "杠铃推举": {
+    "category": "SHOULDER_PRESS",
+    "exercise": "BARBELL_SHOULDER_PRESS",
+    "mult": 1
+  },
+  "哑铃推举": {
+    "category": "SHOULDER_PRESS",
+    "exercise": "DUMBBELL_SHOULDER_PRESS",
+    "mult": 2
+  },
+  "哑铃推肩": {
+    "category": "SHOULDER_PRESS",
+    "exercise": "DUMBBELL_SHOULDER_PRESS",
+    "mult": 2
+  },
+  "阿诺德推举": {
+    "category": "SHOULDER_PRESS",
+    "exercise": "ARNOLD_PRESS",
+    "mult": 2
+  },
+  "侧平举": {
+    "category": "LATERAL_RAISE",
+    "exercise": "DUMBBELL_LATERAL_RAISE",
+    "mult": 2
+  },
+  "罗马尼亚硬拉": {
+    "category": "DEADLIFT",
+    "exercise": "ROMANIAN_DEADLIFT",
+    "mult": 1
+  },
+  "硬拉": {
+    "category": "DEADLIFT",
+    "exercise": "BARBELL_DEADLIFT",
+    "mult": 1
+  },
+  "山羊挺身": {
+    "category": "HYPEREXTENSION",
+    "exercise": "HYPEREXTENSION",
+    "mult": 1
+  },
+  "哑铃深蹲": {
+    "category": "SQUAT",
+    "exercise": "DUMBBELL_SQUAT",
+    "mult": 2
+  },
+  "哑铃酒杯深蹲": {
+    "category": "SQUAT",
+    "exercise": "GOBLET_SQUAT",
+    "mult": 1
+  },
+  "深蹲": {
+    "category": "SQUAT",
+    "exercise": "BARBELL_BACK_SQUAT",
+    "mult": 1
+  },
+  "杠铃深蹲": {
+    "category": "SQUAT",
+    "exercise": "BARBELL_BACK_SQUAT",
+    "mult": 1
+  },
+  "保加利亚分腿蹲": {
+    "category": "LUNGE",
+    "exercise": "DUMBBELL_BULGARIAN_SPLIT_SQUAT",
+    "mult": 2
+  },
+  "箭步蹲": {
+    "category": "LUNGE",
+    "exercise": "ALTERNATING_DUMBBELL_LUNGE",
+    "mult": 2
+  },
+  "腿举": {
+    "category": "SQUAT",
+    "exercise": "LEG_PRESS",
+    "mult": 1
+  },
+  "提踵": {
+    "category": "CALF_RAISE",
+    "exercise": "STANDING_CALF_RAISE",
+    "mult": 1
+  },
+  "坐姿提踵": {
+    "category": "CALF_RAISE",
+    "exercise": "SEATED_CALF_RAISE",
+    "mult": 1
+  },
+  "抬腿": {
+    "category": "LEG_RAISE",
+    "exercise": "HANGING_LEG_RAISE",
+    "mult": 1
+  },
+  "悬垂举腿": {
+    "category": "LEG_RAISE",
+    "exercise": "HANGING_LEG_RAISE",
+    "mult": 1
+  },
+  "髋外展": {
+    "category": "HIP_STABILITY",
+    "exercise": "BAND_SIDE_LYING_LEG_RAISE",
+    "mult": 1
+  },
+  "侧卧抬腿": {
+    "category": "HIP_STABILITY",
+    "exercise": "SIDE_LYING_LEG_RAISE",
+    "mult": 1
+  },
+  "俯卧T-bar划船": {
+    "category": "ROW",
+    "exercise": "T_BAR_ROW",
+    "mult": 1
+  },
+  "T字杠划船": {
+    "category": "ROW",
+    "exercise": "T_BAR_ROW",
+    "mult": 1
+  },
+  "V-bar划船": {
+    "category": "ROW",
+    "exercise": "T_BAR_ROW",
+    "mult": 1
+  },
+  "上斜俯卧划船": {
+    "category": "ROW",
+    "exercise": "CHEST_SUPPORTED_DUMBBELL_ROW",
+    "mult": 2
+  },
+  "杠铃片前平举": {
+    "category": "SHOULDER_PRESS",
+    "exercise": "WEIGHT_PLATE_FRONT_RAISE",
+    "mult": 1
+  },
+  "前平举": {
+    "category": "LATERAL_RAISE",
+    "exercise": "FRONT_RAISE",
+    "mult": 2
+  },
+  "器械飞鸟": {
+    "category": "FLYE",
+    "exercise": "FLYE",
+    "mult": 1
+  },
+  "窄距哑铃卧推": {
+    "category": "BENCH_PRESS",
+    "exercise": "NEUTRAL_GRIP_DUMBBELL_BENCH_PRESS",
+    "mult": 2
+  },
+  "哑铃箭步蹲": {
+    "category": "LUNGE",
+    "exercise": "ALTERNATING_DUMBBELL_LUNGE",
+    "mult": 2
+  },
+  "俯卧哑铃划船（锤式）": {
+    "category": "ROW",
+    "exercise": "DUMBBELL_ROW",
+    "mult": 2
+  },
+  "阿诺德推肩": {
+    "category": "SHOULDER_PRESS",
+    "exercise": "ARNOLD_PRESS",
+    "mult": 2
+  },
+  "平板蝴蝶收腹": {
+    "category": "SIT_UP",
+    "exercise": "BUTTERFLY_SIT_UP",
+    "mult": 1
+  },
+  "单手坐姿悍马机划船": {
+    "category": "ROW",
+    "exercise": "SINGLE_ARM_CABLE_ROW",
+    "mult": 1
+  },
+  "哑铃火箭推": {
+    "category": "SQUAT",
+    "exercise": "DUMBBELL_THRUSTERS",
+    "mult": 2
+  },
+  "坐姿髋内收": {
+    "category": "HIP_STABILITY",
+    "exercise": "STANDING_ADDUCTION",
+    "mult": 1
+  },
+  "坐姿髋外展": {
+    "category": "HIP_STABILITY",
+    "exercise": "STANDING_HIP_ABDUCTION",
+    "mult": 1
+  },
+  "V-bar下拉": {
+    "category": "PULL_UP",
+    "exercise": "CLOSE_GRIP_LAT_PULLDOWN",
+    "mult": 1
+  }
+}
