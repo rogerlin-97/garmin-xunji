@@ -1,3 +1,8 @@
+"""读取训记的训练和可选体重数据，整理 Garmin 所需的动作组。
+
+训练与体重各用独立的 API Key。这里负责本地缓存、动作映射和重量换算。
+向 Garmin 提交前的配对、确认与核对由 sync.py 处理。
+"""
 import gzip
 import json
 import os
@@ -158,7 +163,7 @@ def load_mapping():
     return {k: v for k, v in raw.items() if not k.startswith("_")}
 
 
-# ---------- 打印 ----------
+# ---------- 展开已完成的超级组并转换为 Garmin 格式 ----------
 
 def training_movements(train):
     """训记按整轮勾选超级组。仅展开已核实的自重组合，其他复杂组保留复核标记。"""
