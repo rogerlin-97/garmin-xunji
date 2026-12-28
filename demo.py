@@ -1,4 +1,8 @@
-"""固定的虚构样本。无需凭据、网络或本地快照。"""
+"""用 28 天虚构训练生成 demo.html，不连接账号，也不读取个人缓存。
+
+运行 python demo.py 可以重建演示。样本特意保留一次只有训记的力量课，
+方便观察看板如何区分双端配对与单端记录。
+"""
 import sys
 from datetime import date, datetime
 from pathlib import Path
