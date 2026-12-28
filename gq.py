@@ -1,4 +1,8 @@
-"""中国区 Garmin Connect 登录。密码只在交互式首次登录时输入。"""
+"""登录 Garmin Connect 中国区，供读取训练和回写动作时复用。
+
+首次在终端运行 python gq.py，按提示输入账号和密码。
+之后 connect() 从当前用户的私有目录加载登录令牌。
+"""
 from pathlib import Path
 from getpass import getpass
 
