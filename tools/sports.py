@@ -1,4 +1,8 @@
-"""运动看板。只从已整理的本地快照提取白名单字段。"""
+"""把本地训练和恢复数据生成一份可独立打开的 HTML 看板。
+
+直接运行时只读已有快照。加 --preview 可以用本机临时地址预览，
+服务只返回生成的页面，不提供目录访问。
+"""
 import argparse
 from datetime import datetime
 from collections import Counter
