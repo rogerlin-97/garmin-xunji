@@ -1,3 +1,4 @@
+# 本机的 Garmin 快照、训记原始记录、回写备份和密钥不随仓库分享。
 .local/
 .env*
 .venv/
@@ -9,6 +10,7 @@ __pycache__/
 *.csv
 *.json
 !xunji_mapping.json
+# 保留看板模板和模拟演示，忽略含个人数据的 HTML 导出文件。
 *.html
 !tools/sports.html
 !demo.html
