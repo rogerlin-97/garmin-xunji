@@ -1,2 +1,4 @@
+# 固定 Garmin Connect 接口版本，读取活动和回写动作组都用它。
 garminconnect==0.3.20
+# Windows 额外安装时区数据，供两端记录按上海时间配对。
 tzdata; sys_platform == "win32"
