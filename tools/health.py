@@ -1,4 +1,8 @@
-"""个人健康数据。本地汇总默认离线；仅 refresh 调用只读接口。"""
+"""按训练时间配对 Garmin 和训记记录，汇总力量、跑步、睡眠及 HRV。
+
+report 离线查看缓存。refresh 只读更新数据并重新生成看板。
+只有一端记录的训练仍会保留，配对不明确时标记待核对。
+"""
 import argparse
 from datetime import date, datetime, timedelta
 import json
