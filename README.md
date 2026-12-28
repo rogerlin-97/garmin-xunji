@@ -6,9 +6,23 @@
 
 ## 先看效果
 
+![模拟运动看板，展示一周跑量、力量训练组数、肌群分布、睡眠和 HRV 趋势](docs/images/demo.png)
+
+图中这周共有 4 次力量训练。右下角显示，3 次能在手表和训记中配对，另 1 次只在训记里有记录。看板保留了这次训练的组数和重量，手表负荷只覆盖有活动记录的部分。
+
 下载仓库并解压，双击 `demo.html`。示例使用虚构数据，无需登录或联网。切换「本周」「近 7 天」「近 14 天」，可以对照上一周期，并查看每个肌群的组数。
 
-例如，手表在 18:32 开始记录，训记在 18:30 开练。当天只有这一对候选课，合并后计一次。手表提供心率和负荷，训记提供动作组。两只 12 kg 哑铃做 10 次，若训记按单手记录，外重容量为 240 kg。
+## 项目来源与技术架构
+
+这个项目从一个本地运动面板演变而来。Python 脚本从两端读取记录，在本机配对，再把汇总结果嵌入一个可离线打开的 HTML 文件。
+
+| 模块 | 来源与实现 |
+| --- | --- |
+| Garmin Connect | 直接依赖社区库 [cyberjunky/python-garminconnect](https://github.com/cyberjunky/python-garminconnect)（`garminconnect==0.3.20`），用于中国区登录、读取活动与健康数据，以及可选的动作组回写。 |
+| 训记 | [xunji.py](xunji.py) 直接调用训记 Open API。标准动作名可查阅 [Foveluy/Xunji-movements](https://github.com/Foveluy/Xunji-movements)。本项目用[映射表](xunji_mapping.json)把中文名对应到 Garmin 的动作分类和名称。 |
+| 训练配对与看板 | [health.py](tools/health.py) 按时间匹配训练，[sports.py](tools/sports.py) 生成看板。图表和肌群图使用 HTML、CSS、JavaScript 和 SVG，无需单独部署数据库或图表服务。 |
+
+原始技术调研还列出了两个相关项目。想把长期数据存进 SQLite，可以参考 [tcgoetz/GarminDB](https://github.com/tcgoetz/GarminDB)。想用 InfluxDB 和 Grafana 搭建仪表盘，可以参考 [arpanghosh8453/garmin-grafana](https://github.com/arpanghosh8453/garmin-grafana)。本项目运行时不依赖这两者。
 
 ## 接入自己的账号
 
